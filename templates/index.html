@@ -96,6 +96,10 @@ LINE THREE</textarea>
     <input type="range" id="line_spacing" name="line_spacing" min="-20" max="100" step="1" value="40"
            oninput="document.getElementById('line-spacing-value').textContent = this.value">
 
+    <label for="vertical_stretch">Vertical text stretch (<span id="vertical-stretch-value">100</span>%)</label>
+    <input type="range" id="vertical_stretch" name="vertical_stretch" min="10" max="300" step="1" value="100"
+           oninput="document.getElementById('vertical-stretch-value').textContent = this.value">
+
     <label>Text opacity (%)</label>
     <input type="number" name="text_alpha" min="0" max="100" value="100">
 
