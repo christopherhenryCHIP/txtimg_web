@@ -33,7 +33,8 @@ def generate_image(
     text_size_percent=0.12,
     text_alpha=255,
     bg_alpha=255,
-    line_spacing_percent=40
+    line_spacing_percent=40,
+    vertical_stretch_percent=100
 ):
     # ---- font selection (locked) ----
     font_path = FONTS.get(font_key, FONTS[DEFAULT_FONT])
@@ -102,6 +103,30 @@ def generate_image(
         align="center"
     )
 
+    # Stretch the text vertically while keeping its horizontal width unchanged.
+    # Resize the alpha channel separately to avoid colour fringes around the text.
+    if vertical_stretch_percent != 100:
+        stretched_height = max(1, int(round(HEIGHT * vertical_stretch_percent / 100)))
+        stretched_alpha = text_layer.getchannel("A").resize(
+            (WIDTH, stretched_height),
+            Image.Resampling.LANCZOS
+        )
+
+        stretched_layer = Image.new(
+            "RGBA",
+            (WIDTH, stretched_height),
+            hex_to_rgb(text_color) + (0,)
+        )
+        stretched_layer.putalpha(stretched_alpha)
+
+        if stretched_height >= HEIGHT:
+            top = (stretched_height - HEIGHT) // 2
+            text_layer = stretched_layer.crop((0, top, WIDTH, top + HEIGHT))
+        else:
+            text_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+            y_offset = (HEIGHT - stretched_height) // 2
+            text_layer.alpha_composite(stretched_layer, (0, y_offset))
+
     image = Image.alpha_composite(image, text_layer)
 
     buffer = io.BytesIO()
@@ -131,6 +156,12 @@ def index():
             line_spacing_percent = 40
 
         try:
+            vertical_stretch_percent = int(request.form.get("vertical_stretch", 100))
+            vertical_stretch_percent = max(10, min(300, vertical_stretch_percent))
+        except Exception:
+            vertical_stretch_percent = 100
+
+        try:
             text_alpha = int(int(request.form.get("text_alpha", 100)) * 255 / 100)
         except Exception:
             text_alpha = 255
@@ -149,7 +180,8 @@ def index():
                 text_size_percent=text_size_percent,
                 text_alpha=text_alpha,
                 bg_alpha=bg_alpha,
-                line_spacing_percent=line_spacing_percent
+                line_spacing_percent=line_spacing_percent,
+                vertical_stretch_percent=vertical_stretch_percent
             ),
             mimetype="image/png"
         )
