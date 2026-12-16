@@ -100,6 +100,40 @@ LINE THREE</textarea>
     <input type="range" id="vertical_stretch" name="vertical_stretch" min="10" max="300" step="1" value="100"
            oninput="document.getElementById('vertical-stretch-value').textContent = this.value">
 
+    <fieldset style="width: 100%; box-sizing: border-box; margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; padding: 12px;">
+        <legend>Text stroke</legend>
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 0;">
+            <input type="checkbox" name="stroke_enabled">
+            Enable stroke
+        </label>
+
+        <label for="stroke_color">Stroke colour</label>
+        <input type="color" id="stroke_color" name="stroke_color" value="#000000">
+
+        <label for="stroke_width">Stroke width (<span id="stroke-width-value">8</span> px)</label>
+        <input type="range" id="stroke_width" name="stroke_width" min="0" max="100" step="1" value="8"
+               oninput="document.getElementById('stroke-width-value').textContent = this.value">
+    </fieldset>
+
+    <fieldset style="width: 100%; box-sizing: border-box; margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; padding: 12px;">
+        <legend>Drop shadow</legend>
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 0;">
+            <input type="checkbox" name="shadow_enabled">
+            Enable shadow
+        </label>
+
+        <label for="shadow_color">Shadow colour</label>
+        <input type="color" id="shadow_color" name="shadow_color" value="#000000">
+
+        <label for="shadow_x">Horizontal displacement (X): <span id="shadow-x-value">20</span> px</label>
+        <input type="range" id="shadow_x" name="shadow_x" min="-300" max="300" step="1" value="20"
+               oninput="document.getElementById('shadow-x-value').textContent = this.value">
+
+        <label for="shadow_y">Vertical displacement (Y): <span id="shadow-y-value">20</span> px</label>
+        <input type="range" id="shadow_y" name="shadow_y" min="-300" max="300" step="1" value="20"
+               oninput="document.getElementById('shadow-y-value').textContent = this.value">
+    </fieldset>
+
     <label>Text opacity (%)</label>
     <input type="number" name="text_alpha" min="0" max="100" value="100">
 
