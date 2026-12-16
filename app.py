@@ -74,7 +74,7 @@ def generate_image(
     fitted_font_size = 1
     while low <= high:
         candidate_size = (low + high) // 2
-        candidate_font = ImageFont.truetype(font_path, candidate_size)
+        candidate_font = ImageFont.truetype(font_path, candidate_size, layout_engine=ImageFont.Layout.BASIC)
         longest_width = max(
             (probe.textbbox((0, 0), line or " ", font=candidate_font)[2]
              - probe.textbbox((0, 0), line or " ", font=candidate_font)[0])
@@ -87,7 +87,7 @@ def generate_image(
             high = candidate_size - 1
 
     font_size = max(1, int(fitted_font_size * text_size_percent))
-    font = ImageFont.truetype(font_path, font_size)
+    font = ImageFont.truetype(font_path, font_size, layout_engine=ImageFont.Layout.BASIC)
     line_spacing = int(font_size * line_spacing_percent / 100)
 
     # Render a clean text mask first. The stroke is generated separately using
