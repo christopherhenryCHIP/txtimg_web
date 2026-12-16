@@ -34,7 +34,14 @@ def generate_image(
     text_alpha=255,
     bg_alpha=255,
     line_spacing_percent=40,
-    vertical_stretch_percent=100
+    vertical_stretch_percent=100,
+    stroke_enabled=False,
+    stroke_color="#000000",
+    stroke_width=8,
+    shadow_enabled=False,
+    shadow_color="#000000",
+    shadow_x=20,
+    shadow_y=20
 ):
     # ---- font selection (locked) ----
     font_path = FONTS.get(font_key, FONTS[DEFAULT_FONT])
@@ -46,6 +53,11 @@ def generate_image(
     # ---- text layer ----
     text_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(text_layer)
+
+    # Keep effect values within sensible limits.
+    stroke_width = max(0, min(100, int(stroke_width))) if stroke_enabled else 0
+    shadow_x = max(-300, min(300, int(shadow_x)))
+    shadow_y = max(-300, min(300, int(shadow_y)))
 
     text = text.replace("\r\n", "\n").replace("\r", "\n")
 
@@ -65,7 +77,7 @@ def generate_image(
             for line in lines
         )
 
-        if longest_width <= WIDTH * 0.96:
+        if longest_width + (stroke_width * 2) <= WIDTH * 0.96:
             fitted_font_size = candidate_size
             low = candidate_size + 1
         else:
@@ -85,7 +97,8 @@ def generate_image(
         text,
         font=font,
         spacing=line_spacing,
-        align="center"
+        align="center",
+        stroke_width=stroke_width
     )
 
     text_width = bbox[2] - bbox[0]
@@ -100,7 +113,9 @@ def generate_image(
         font=font,
         fill=hex_to_rgb(text_color) + (text_alpha,),
         spacing=line_spacing,
-        align="center"
+        align="center",
+        stroke_width=stroke_width,
+        stroke_fill=hex_to_rgb(stroke_color) + (text_alpha,)
     )
 
     # Stretch the text vertically while keeping its horizontal width unchanged.
@@ -127,6 +142,20 @@ def generate_image(
             y_offset = (HEIGHT - stretched_height) // 2
             text_layer.alpha_composite(stretched_layer, (0, y_offset))
 
+    # Create a hard-edged shadow by duplicating the complete text layer's
+    # alpha shape, recolouring it, and offsetting it. No blur is applied.
+    if shadow_enabled and (shadow_x != 0 or shadow_y != 0):
+        shadow_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+        shadow_colour_layer = Image.new(
+            "RGBA",
+            (WIDTH, HEIGHT),
+            hex_to_rgb(shadow_color) + (0,)
+        )
+        shadow_colour_layer.putalpha(text_layer.getchannel("A"))
+        shadow_layer.paste(shadow_colour_layer, (shadow_x, shadow_y))
+        image = Image.alpha_composite(image, shadow_layer)
+
+    # The original text and its stroke sit above the shadow.
     image = Image.alpha_composite(image, text_layer)
 
     buffer = io.BytesIO()
@@ -171,6 +200,24 @@ def index():
         except Exception:
             bg_alpha = 255
 
+        stroke_enabled = request.form.get("stroke_enabled") == "on"
+        stroke_color = request.form.get("stroke_color", "#000000")
+        try:
+            stroke_width = max(0, min(100, int(request.form.get("stroke_width", 8))))
+        except Exception:
+            stroke_width = 8
+
+        shadow_enabled = request.form.get("shadow_enabled") == "on"
+        shadow_color = request.form.get("shadow_color", "#000000")
+        try:
+            shadow_x = max(-300, min(300, int(request.form.get("shadow_x", 20))))
+        except Exception:
+            shadow_x = 20
+        try:
+            shadow_y = max(-300, min(300, int(request.form.get("shadow_y", 20))))
+        except Exception:
+            shadow_y = 20
+
         return send_file(
             generate_image(
                 text=text,
@@ -181,7 +228,14 @@ def index():
                 text_alpha=text_alpha,
                 bg_alpha=bg_alpha,
                 line_spacing_percent=line_spacing_percent,
-                vertical_stretch_percent=vertical_stretch_percent
+                vertical_stretch_percent=vertical_stretch_percent,
+                stroke_enabled=stroke_enabled,
+                stroke_color=stroke_color,
+                stroke_width=stroke_width,
+                shadow_enabled=shadow_enabled,
+                shadow_color=shadow_color,
+                shadow_x=shadow_x,
+                shadow_y=shadow_y
             ),
             mimetype="image/png"
         )
