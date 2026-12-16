@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Text Image Generator</title>
 
 <style>
@@ -23,7 +24,8 @@ form {
     max-width: 500px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
+    box-sizing: border-box;
 }
 
 textarea {
@@ -31,11 +33,10 @@ textarea {
     height: 150px;
     font-size: 1.2em;
     margin-bottom: 15px;
+    box-sizing: border-box;
 }
 
-label {
-    margin-top: 10px;
-}
+label { margin-top: 10px; }
 
 input[type="number"] {
     width: 120px;
@@ -54,7 +55,8 @@ select {
     margin-top: 5px;
     padding: 6px;
     font-size: 1em;
-    width: 160px;
+    width: 100%;
+    max-width: 220px;
 }
 
 button {
@@ -66,6 +68,26 @@ button {
     border: none;
     border-radius: 6px;
 }
+
+fieldset {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+fieldset > label { display: block; }
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.detail-controls[hidden] { display: none; }
+.range-control { width: 100%; max-width: 300px; }
+.section-title { font-weight: bold; }
 </style>
 </head>
 
@@ -77,70 +99,114 @@ button {
 LINE TWO
 LINE THREE</textarea>
 
-    <label>Font</label>
-    <select name="font">
-        <option value="arial">Arial Bold</option>
-        <option value="times">Times New Roman</option>
-    </select>
+    <fieldset>
+        <legend>Font</legend>
 
-    <label>Text colour</label>
-    <input type="color" name="text_color" value="#000000">
+        <label for="font">Typeface</label>
+        <select id="font" name="font">
+            <option value="arial">Arial Bold</option>
+            <option value="times">Times New Roman</option>
+        </select>
 
-    <label>Background colour</label>
-    <input type="color" name="bg_color" value="#f5f0e6">
+        <label for="text_size">Size (% of maximum width)</label>
+        <input type="number" id="text_size" name="text_size" min="1" max="100" value="100">
 
-    <label>Text scale (% of maximum width)</label>
-    <input type="number" name="text_size" min="1" max="100" value="100">
+        <label for="text_color">Colour</label>
+        <input type="color" id="text_color" name="text_color" value="#000000">
 
-    <label for="line_spacing">Line spacing (<span id="line-spacing-value">40</span>% of text size)</label>
-    <input type="range" id="line_spacing" name="line_spacing" min="-20" max="100" step="1" value="40"
-           oninput="document.getElementById('line-spacing-value').textContent = this.value">
+        <div class="control-row">
+            <label for="text_transparency_enabled">Adjust transparency?</label>
+            <input type="checkbox" id="text_transparency_enabled" name="text_transparency_enabled" data-reveal="text-transparency-controls">
+        </div>
+        <div id="text-transparency-controls" class="detail-controls" hidden>
+            <label for="text_transparency">Transparency (%)</label>
+            <input type="number" id="text_transparency" name="text_transparency" min="0" max="100" value="0">
+        </div>
 
-    <label for="vertical_stretch">Vertical text stretch (<span id="vertical-stretch-value">100</span>%)</label>
-    <input type="range" id="vertical_stretch" name="vertical_stretch" min="10" max="300" step="1" value="100"
-           oninput="document.getElementById('vertical-stretch-value').textContent = this.value">
+        <label for="vertical_stretch">Font height (<span id="vertical-stretch-value">100</span>%)</label>
+        <input class="range-control" type="range" id="vertical_stretch" name="vertical_stretch" min="10" max="300" step="1" value="100"
+               oninput="document.getElementById('vertical-stretch-value').textContent = this.value">
 
-    <fieldset style="width: 100%; box-sizing: border-box; margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; padding: 12px;">
-        <legend>Text stroke</legend>
-        <label style="display: flex; align-items: center; gap: 8px; margin-top: 0;">
-            <input type="checkbox" name="stroke_enabled">
-            Enable stroke
-        </label>
-
-        <label for="stroke_color">Stroke colour</label>
-        <input type="color" id="stroke_color" name="stroke_color" value="#000000">
-
-        <label for="stroke_width">Stroke width (<span id="stroke-width-value">8</span> px)</label>
-        <input type="range" id="stroke_width" name="stroke_width" min="0" max="100" step="1" value="8"
-               oninput="document.getElementById('stroke-width-value').textContent = this.value">
+        <label for="line_spacing">Line spacing (<span id="line-spacing-value">40</span>%)</label>
+        <input class="range-control" type="range" id="line_spacing" name="line_spacing" min="-20" max="100" step="1" value="40"
+               oninput="document.getElementById('line-spacing-value').textContent = this.value">
     </fieldset>
 
-    <fieldset style="width: 100%; box-sizing: border-box; margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; padding: 12px;">
+    <fieldset>
+        <legend>Stroke</legend>
+        <div class="control-row">
+            <label for="stroke_enabled">Enable stroke?</label>
+            <input type="checkbox" id="stroke_enabled" name="stroke_enabled" data-reveal="stroke-controls">
+        </div>
+        <div id="stroke-controls" class="detail-controls" hidden>
+            <label for="stroke_width">Thickness (<span id="stroke-width-value">8</span> px)</label>
+            <input class="range-control" type="range" id="stroke_width" name="stroke_width" min="0" max="100" step="1" value="8"
+                   oninput="document.getElementById('stroke-width-value').textContent = this.value">
+
+            <label for="stroke_color">Colour</label>
+            <input type="color" id="stroke_color" name="stroke_color" value="#000000">
+
+            <div class="control-row">
+                <label for="stroke_transparency_enabled">Adjust transparency?</label>
+                <input type="checkbox" id="stroke_transparency_enabled" name="stroke_transparency_enabled" data-reveal="stroke-transparency-controls">
+            </div>
+            <div id="stroke-transparency-controls" class="detail-controls" hidden>
+                <label for="stroke_transparency">Transparency (%)</label>
+                <input type="number" id="stroke_transparency" name="stroke_transparency" min="0" max="100" value="0">
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
         <legend>Drop shadow</legend>
-        <label style="display: flex; align-items: center; gap: 8px; margin-top: 0;">
-            <input type="checkbox" name="shadow_enabled">
-            Enable shadow
-        </label>
+        <div class="control-row">
+            <label for="shadow_enabled">Enable drop shadow?</label>
+            <input type="checkbox" id="shadow_enabled" name="shadow_enabled" data-reveal="shadow-controls">
+        </div>
+        <div id="shadow-controls" class="detail-controls" hidden>
+            <label for="shadow_angle">Angle (<span id="shadow-angle-value">45</span>°)</label>
+            <input class="range-control" type="range" id="shadow_angle" name="shadow_angle" min="0" max="359" step="1" value="45"
+                   oninput="document.getElementById('shadow-angle-value').textContent = this.value">
 
-        <label for="shadow_color">Shadow colour</label>
-        <input type="color" id="shadow_color" name="shadow_color" value="#000000">
+            <label for="shadow_distance">Distance (<span id="shadow-distance-value">28</span> px)</label>
+            <input class="range-control" type="range" id="shadow_distance" name="shadow_distance" min="0" max="500" step="1" value="28"
+                   oninput="document.getElementById('shadow-distance-value').textContent = this.value">
 
-        <label for="shadow_x">Horizontal displacement (X): <span id="shadow-x-value">20</span> px</label>
-        <input type="range" id="shadow_x" name="shadow_x" min="-300" max="300" step="1" value="20"
-               oninput="document.getElementById('shadow-x-value').textContent = this.value">
+            <label for="shadow_color">Colour</label>
+            <input type="color" id="shadow_color" name="shadow_color" value="#000000">
 
-        <label for="shadow_y">Vertical displacement (Y): <span id="shadow-y-value">20</span> px</label>
-        <input type="range" id="shadow_y" name="shadow_y" min="-300" max="300" step="1" value="20"
-               oninput="document.getElementById('shadow-y-value').textContent = this.value">
+            <div class="control-row">
+                <label for="shadow_transparency_enabled">Adjust transparency?</label>
+                <input type="checkbox" id="shadow_transparency_enabled" name="shadow_transparency_enabled" data-reveal="shadow-transparency-controls">
+            </div>
+            <div id="shadow-transparency-controls" class="detail-controls" hidden>
+                <label for="shadow_transparency">Transparency (%)</label>
+                <input type="number" id="shadow_transparency" name="shadow_transparency" min="0" max="100" value="0">
+            </div>
+        </div>
     </fieldset>
 
-    <label>Text opacity (%)</label>
-    <input type="number" name="text_alpha" min="0" max="100" value="100">
+    <fieldset>
+        <legend>Background</legend>
+        <label for="bg_color">Colour</label>
+        <input type="color" id="bg_color" name="bg_color" value="#f5f0e6">
 
-    <label>Background opacity (%)</label>
-    <input type="number" name="bg_alpha" min="0" max="100" value="100">
+        <label for="bg_alpha">Opacity (%)</label>
+        <input type="number" id="bg_alpha" name="bg_alpha" min="0" max="100" value="100">
+    </fieldset>
 
     <button type="submit">Generate</button>
 </form>
+
+<script>
+document.querySelectorAll("[data-reveal]").forEach(function(toggle) {
+    const target = document.getElementById(toggle.dataset.reveal);
+    function updateVisibility() {
+        target.hidden = !toggle.checked;
+    }
+    toggle.addEventListener("change", updateVisibility);
+    updateVisibility();
+});
+</script>
 </body>
 </html>
