@@ -32,7 +32,8 @@ def generate_image(
     bg_color="#f5f0e6",
     text_size_percent=0.12,
     text_alpha=255,
-    bg_alpha=255
+    bg_alpha=255,
+    line_spacing_percent=40
 ):
     # ---- font selection (locked) ----
     font_path = FONTS.get(font_key, FONTS[DEFAULT_FONT])
@@ -74,11 +75,15 @@ def generate_image(
     font_size = max(1, int(fitted_font_size * text_size_percent))
     font = ImageFont.truetype(font_path, font_size)
 
+    # Line spacing is an additional gap expressed as a percentage of font size.
+    # 40% preserves the spacing used by the previous version.
+    line_spacing = int(font_size * line_spacing_percent / 100)
+
     bbox = draw.multiline_textbbox(
         (0, 0),
         text,
         font=font,
-        spacing=int(font_size * 0.4),
+        spacing=line_spacing,
         align="center"
     )
 
@@ -93,7 +98,7 @@ def generate_image(
         text,
         font=font,
         fill=hex_to_rgb(text_color) + (text_alpha,),
-        spacing=int(font_size * 0.4),
+        spacing=line_spacing,
         align="center"
     )
 
@@ -120,6 +125,12 @@ def index():
             text_size_percent = 0.12
 
         try:
+            line_spacing_percent = int(request.form.get("line_spacing", 40))
+            line_spacing_percent = max(-20, min(100, line_spacing_percent))
+        except Exception:
+            line_spacing_percent = 40
+
+        try:
             text_alpha = int(int(request.form.get("text_alpha", 100)) * 255 / 100)
         except Exception:
             text_alpha = 255
@@ -137,7 +148,8 @@ def index():
                 bg_color=bg_color,
                 text_size_percent=text_size_percent,
                 text_alpha=text_alpha,
-                bg_alpha=bg_alpha
+                bg_alpha=bg_alpha,
+                line_spacing_percent=line_spacing_percent
             ),
             mimetype="image/png"
         )
