@@ -92,6 +92,10 @@ LINE THREE</textarea>
     <label>Text scale (% of maximum width)</label>
     <input type="number" name="text_size" min="1" max="100" value="100">
 
+    <label for="line_spacing">Line spacing (<span id="line-spacing-value">40</span>% of text size)</label>
+    <input type="range" id="line_spacing" name="line_spacing" min="-20" max="100" step="1" value="40"
+           oninput="document.getElementById('line-spacing-value').textContent = this.value">
+
     <label>Text opacity (%)</label>
     <input type="number" name="text_alpha" min="0" max="100" value="100">
 
